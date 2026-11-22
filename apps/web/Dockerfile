@@ -58,6 +58,9 @@ RUN touch apps/web/.env
 # Install the dependencies
 RUN pnpm install --ignore-scripts
 
+# Stage the uuid the database package resolves (nested or hoisted, depending on the lockfile)
+RUN cp -RL "$(cd packages/database && node -p "require('path').dirname(require.resolve('uuid/package.json'))")" /tmp/database-uuid
+
 # Build the database package first
 RUN pnpm build --filter=@formbricks/database
 
@@ -123,8 +126,8 @@ COPY --from=installer /app/node_modules/@paralleldrive/cuid2 ./node_modules/@par
 RUN chmod -R 755 ./node_modules/@paralleldrive/cuid2
 
 # Runtime migrations import uuid v7 from the database package, so copy the
-# database package's resolved install instead of the repo-root hoisted version.
-COPY --from=installer /app/packages/database/node_modules/uuid ./node_modules/uuid
+# database package's resolved install (staged in the installer stage).
+COPY --from=installer /tmp/database-uuid ./node_modules/uuid
 RUN chmod -R 755 ./node_modules/uuid \
     && node --input-type=module -e "import('uuid').then((module) => { if (typeof module.v7 !== 'function') throw new Error('uuid v7 missing in runtime image'); })"
 

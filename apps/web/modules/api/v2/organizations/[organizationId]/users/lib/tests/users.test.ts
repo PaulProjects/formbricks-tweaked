@@ -34,6 +34,9 @@ vi.mock("@formbricks/database", () => ({
     team: {
       findMany: vi.fn(),
     },
+    membership: {
+      count: vi.fn(),
+    },
     teamUser: {
       create: vi.fn(),
       delete: vi.fn(),
@@ -110,14 +113,11 @@ describe("Users Lib", () => {
 
     test("returns conflict error if user with email already exists", async () => {
       (prisma.user.create as any).mockRejectedValueOnce(
-        new Prisma.PrismaClientKnownRequestError(
-          "Unique constraint failed on the fields: (`email`)",
-          {
-            code: PrismaErrorType.UniqueConstraintViolation,
-            clientVersion: "1.0.0",
-            meta: { target: ["email"] },
-          }
-        )
+        new Prisma.PrismaClientKnownRequestError("Unique constraint failed on the fields: (`email`)", {
+          code: PrismaErrorType.UniqueConstraintViolation,
+          clientVersion: "1.0.0",
+          meta: { target: ["email"] },
+        })
       );
       const result = await createUser(
         { name: "Duplicate", email: "test@example.com", role: "member" },
@@ -297,6 +297,59 @@ describe("Users Lib", () => {
         expect(result.data.teams).toContain("NewTeam");
         expect(result.data.name).toBe("Updated Name");
       }
+    });
+  });
+  describe("updateUser guards", () => {
+    const owner = { ...mockUser, memberships: [{ organizationId: "org456", role: "owner" }] };
+
+    test("refuses to change account-wide fields of a user who belongs to other organizations", async () => {
+      (prisma.user.findFirst as any).mockResolvedValueOnce({
+        ...mockUser,
+        memberships: [...mockUser.memberships, { organizationId: "otherOrg", role: "member" }],
+      });
+      const result = await updateUser({ email: mockUser.email, isActive: false, name: "x" }, "org456");
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.type).toBe("conflict");
+        expect(result.error.details?.map((d) => d.field)).toEqual(["name", "isActive"]);
+      }
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    test("allows echoing unchanged account-wide fields for a shared user", async () => {
+      (prisma.user.findFirst as any).mockResolvedValueOnce({
+        ...mockUser,
+        memberships: [...mockUser.memberships, { organizationId: "otherOrg", role: "member" }],
+      });
+      (prisma.$transaction as any).mockResolvedValueOnce([mockUser]);
+      const result = await updateUser(
+        { email: mockUser.email, name: mockUser.name, isActive: true },
+        "org456"
+      );
+      expect(result.ok).toBe(true);
+    });
+
+    test.each([
+      [{ role: "member" as const }, "role"],
+      [{ isActive: false }, "isActive"],
+    ])("refuses to remove the last active owner (%o)", async (input, field) => {
+      (prisma.user.findFirst as any).mockResolvedValueOnce(owner);
+      (prisma.membership.count as any).mockResolvedValueOnce(1);
+      const result = await updateUser({ email: mockUser.email, ...input }, "org456");
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.type).toBe("conflict");
+        expect(result.error.details?.[0].field).toBe(field);
+      }
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    test("allows demoting an owner when another active owner remains", async () => {
+      (prisma.user.findFirst as any).mockResolvedValueOnce(owner);
+      (prisma.membership.count as any).mockResolvedValueOnce(2);
+      (prisma.$transaction as any).mockResolvedValueOnce([owner]);
+      const result = await updateUser({ email: mockUser.email, role: "member" }, "org456");
+      expect(result.ok).toBe(true);
     });
   });
 });

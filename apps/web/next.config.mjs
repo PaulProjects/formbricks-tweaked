@@ -19,6 +19,8 @@ const nextConfig = {
   serverExternalPackages: [
     "@aws-sdk",
     "@opentelemetry/api",
+    // Bundled 2.11 is async ESM; Sentry's CJS propagator would require it before it resolves.
+    "@opentelemetry/core",
     "@opentelemetry/auto-instrumentations-node",
     "@opentelemetry/exporter-metrics-otlp-http",
     "@opentelemetry/exporter-prometheus",

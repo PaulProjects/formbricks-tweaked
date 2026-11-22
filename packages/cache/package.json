@@ -44,8 +44,8 @@
   "devDependencies": {
     "@formbricks/config-typescript": "workspace:*",
     "@formbricks/eslint-config": "workspace:*",
-    "vite": "7.3.5",
-    "vitest": "4.1.11",
+    "vite": "7.3.7",
+    "vitest": "4.1.12",
     "@vitest/coverage-v8": "4.0.18"
   }
 }

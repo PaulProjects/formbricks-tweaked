@@ -205,6 +205,48 @@ export const updateUser = async (
       });
     }
 
+    // Backport of upstream ENG-3807: name and isActive belong to the account, so changing them here
+    // would change (or lock out) the user in every other organization. Echoing the stored value is fine.
+    const belongsToOtherOrganizations = existingUser.memberships.some(
+      (membership) => membership.organizationId !== organizationId
+    );
+    const changedAccountFields = (["name", "isActive"] as const).filter(
+      (field) => userInput[field] !== undefined && userInput[field] !== existingUser[field]
+    );
+    if (belongsToOtherOrganizations && changedAccountFields.length > 0) {
+      return err({
+        type: "conflict",
+        details: changedAccountFields.map((field) => ({
+          field,
+          issue: "cannot be changed from one organization while the user also belongs to other organizations",
+        })),
+      });
+    }
+
+    // Backport of upstream ENG-2479/ENG-6767: never demote or deactivate the last active owner.
+    // ponytail: checked before the write, not under a lock; two concurrent requests removing two different
+    // owners could both pass. Move into a serializable transaction if that race ever matters.
+    const currentRole = existingUser.memberships.find(
+      (membership) => membership.organizationId === organizationId
+    )?.role;
+    const demoting = role !== undefined && role !== OrganizationRole.owner;
+    if (currentRole === OrganizationRole.owner && existingUser.isActive && (demoting || isActive === false)) {
+      const activeOwnerCount = await prisma.membership.count({
+        where: { organizationId, role: OrganizationRole.owner, user: { isActive: true } },
+      });
+      if (activeOwnerCount <= 1) {
+        return err({
+          type: "conflict",
+          details: [
+            {
+              field: demoting ? "role" : "isActive",
+              issue: "Cannot remove the last owner of the organization",
+            },
+          ],
+        });
+      }
+    }
+
     // Capture the existing team names for the user (within the authenticated organization).
     existingTeams = existingUser.teamUsers.map((teamUser) => teamUser.team.name);
 

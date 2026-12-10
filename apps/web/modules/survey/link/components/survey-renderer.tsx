@@ -12,6 +12,7 @@ import {
   TERMS_URL,
 } from "@/lib/constants";
 import { getPublicDomain } from "@/lib/getPublicUrl";
+import { LanguagePicker } from "@/modules/survey/link/components/language-picker";
 import { PinScreen } from "@/modules/survey/link/components/pin-screen";
 import { SurveyClientWrapper } from "@/modules/survey/link/components/survey-client-wrapper";
 import { SurveyCompletedMessage } from "@/modules/survey/link/components/survey-completed-message";
@@ -88,6 +89,22 @@ export const renderSurvey = async ({
   // Check if single-use survey has already been completed
   if (singleUseResponse?.finished) {
     return <SurveyCompletedMessage singleUseMessage={survey.singleUse} project={project} />;
+  }
+
+  const enabledLanguages = survey.languages.filter((language) => language.enabled);
+  const selectedLanguage = findSurveyLanguage(langParam, enabledLanguages);
+  if (
+    !isEmbed &&
+    !isPreview &&
+    !contactId &&
+    !survey.singleUse?.enabled &&
+    !survey.isVerifyEmailEnabled &&
+    !survey.pin &&
+    enabledLanguages.length > 1 &&
+    !selectedLanguage &&
+    langParam !== "default"
+  ) {
+    return <LanguagePicker languages={enabledLanguages} locale={locale} searchParams={searchParams} />;
   }
 
   // Every prop passed to a client component is serialized into the page payload, so the survey handed to
@@ -208,17 +225,14 @@ function computeStyling(
  * "default" if language is not found or disabled.
  */
 function getLanguageCode(langParam: string | undefined, survey: TSurvey): string {
-  if (!langParam) return "default";
+  const language = findSurveyLanguage(langParam, survey.languages);
+  return language?.enabled && !language.default ? language.language.code : "default";
+}
 
-  const selectedLanguage = survey.languages.find((surveyLanguage) => {
-    return (
-      surveyLanguage.language.code.toLowerCase() === langParam.toLowerCase() ||
-      surveyLanguage.language.alias?.toLowerCase() === langParam.toLowerCase()
-    );
-  });
-
-  if (!selectedLanguage || selectedLanguage?.default || !selectedLanguage?.enabled) {
-    return "default";
-  }
-  return selectedLanguage.language.code;
+function findSurveyLanguage(langParam: string | undefined, languages: TSurvey["languages"]) {
+  const code = typeof langParam === "string" ? langParam.toLowerCase() : undefined;
+  if (!code) return undefined;
+  return languages.find(
+    ({ language }) => language.code.toLowerCase() === code || language.alias?.toLowerCase() === code
+  );
 }

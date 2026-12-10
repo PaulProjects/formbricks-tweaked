@@ -1,10 +1,9 @@
 import { useLayoutEffect, useState } from "preact/hooks";
 import { SingleSelect } from "@formbricks/survey-ui";
-import type { TSurveyLanguage, TSurveyWelcomeCard } from "@formbricks/types/surveys/types";
+import type { TSurveyLanguage } from "@formbricks/types/surveys/types";
 import { SubmitButton } from "@/components/buttons/submit-button";
 import { ScrollableContainer } from "@/components/wrappers/scrollable-container";
 import { getChoiceIndexFromKey, isTypingTarget } from "@/lib/choice-shortcuts";
-import { getLocalizedValue } from "@/lib/i18n";
 import i18n from "@/lib/i18n.config";
 import { getLanguageDisplayName } from "@/lib/language-display-name";
 import { cn } from "@/lib/utils";
@@ -12,24 +11,20 @@ import { cn } from "@/lib/utils";
 interface LanguagePickerProps {
   heading: string;
   languages: TSurveyLanguage[];
-  welcomeCard?: TSurveyWelcomeCard;
   fullSizeCards: boolean;
   choiceShortcuts: boolean;
-  onStart: (language: TSurveyLanguage) => void;
+  onSelect: (language: TSurveyLanguage) => void;
 }
 
 export function LanguagePicker({
   heading,
   languages,
-  welcomeCard,
   fullSizeCards,
   choiceShortcuts,
-  onStart,
+  onSelect,
 }: LanguagePickerProps) {
   const [selectedCode, setSelectedCode] = useState<string>();
   const selectedLanguage = languages.find(({ language }) => language.code === selectedCode);
-  const languageCode =
-    selectedLanguage && !selectedLanguage.default ? selectedLanguage.language.code : "default";
   const t = i18n.getFixedT(
     selectedCode ?? languages.find((language) => language.default)?.language.code ?? "en"
   );
@@ -54,16 +49,13 @@ export function LanguagePicker({
         <SingleSelect
           elementId="assessment-language"
           inputId="assessment-language-input"
-          headline={selectedLanguage ? t("common.select_language", { defaultValue: heading }) : heading}
-          description={getLocalizedValue(welcomeCard?.subheader, languageCode)}
+          headline={heading}
           options={languages.map(({ language: { code } }) => ({
             id: code,
             label: getLanguageDisplayName(code),
           }))}
           value={selectedCode}
           onChange={setSelectedCode}
-          imageUrl={welcomeCard?.fileUrl}
-          videoUrl={welcomeCard?.videoUrl}
         />
         <div
           data-fb-block-actions
@@ -73,13 +65,13 @@ export function LanguagePicker({
           )}>
           <div>
             <SubmitButton
-              buttonLabel={getLocalizedValue(welcomeCard?.buttonLabel, languageCode) || t("common.next")}
+              buttonLabel={t("common.next")}
               isLastQuestion={false}
               tabIndex={0}
               type="button"
               disabled={!selectedLanguage}
               onClick={() => {
-                if (selectedLanguage) onStart(selectedLanguage);
+                if (selectedLanguage) onSelect(selectedLanguage);
               }}
             />
           </div>

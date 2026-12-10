@@ -12,7 +12,6 @@ import {
   TERMS_URL,
 } from "@/lib/constants";
 import { getPublicDomain } from "@/lib/getPublicUrl";
-import { getTranslate } from "@/lingodotdev/server";
 import { PinScreen } from "@/modules/survey/link/components/pin-screen";
 import { SurveyClientWrapper } from "@/modules/survey/link/components/survey-client-wrapper";
 import { SurveyCompletedMessage } from "@/modules/survey/link/components/survey-completed-message";
@@ -105,9 +104,7 @@ export const renderSurvey = async ({
     enabledLanguages.length > 1 &&
     !selectedLanguage &&
     langParam !== "default";
-  const languageSelectionHeading = shouldChooseLanguage
-    ? (await getTranslate(locale))("common.select_language")
-    : undefined;
+  const languageSelectionHeading = shouldChooseLanguage ? "Please select your preferred language" : undefined;
 
   // Every prop passed to a client component is serialized into the page payload, so the survey handed to
   // them must never carry the PIN or internal name; the PIN gate stays server-side (validateSurveyPinAction).

@@ -1095,12 +1095,10 @@ export function Survey({
           <LanguagePicker
             heading={languageSelection.heading}
             languages={enabledLanguages}
-            welcomeCard={localSurvey.welcomeCard.enabled ? localSurvey.welcomeCard : undefined}
             fullSizeCards={isFullSize}
             choiceShortcuts={cardArrangement === "redesign"}
-            onStart={(language) => {
+            onSelect={(language) => {
               setSelectedLanguage(language.default ? "default" : language.language.code);
-              if (blockId === "start") setBlockId(localSurvey.blocks[0]?.id ?? "end");
               languageSelection.onSelect(language.language.code);
             }}
           />

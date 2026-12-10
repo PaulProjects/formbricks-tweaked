@@ -22,6 +22,7 @@ interface SurveyClientWrapperProps {
   publicDomain: string;
   responseCount?: number;
   languageCode: string;
+  languageSelectionHeading?: string;
   isEmbed: boolean;
   singleUseId?: string;
   singleUseResponseId?: string;
@@ -46,7 +47,8 @@ export const SurveyClientWrapper = ({
   styling,
   publicDomain,
   responseCount,
-  languageCode,
+  languageCode: initialLanguageCode,
+  languageSelectionHeading,
   isEmbed,
   singleUseId,
   singleUseResponseId,
@@ -62,6 +64,21 @@ export const SurveyClientWrapper = ({
   pinAuthToken,
 }: SurveyClientWrapperProps) => {
   const searchParams = useSearchParams();
+  const [pickedLanguage, setPickedLanguage] = useState<string>();
+  const languageCode = pickedLanguage ?? initialLanguageCode;
+  const chooseLanguage = (code: string) => {
+    const isDefault = survey.languages.some(
+      ({ default: isDefault, language }) => isDefault && language.code === code
+    );
+    setPickedLanguage(isDefault ? "default" : code);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", code);
+    window.history.replaceState(null, "", url);
+  };
+  const languageSelection =
+    languageSelectionHeading && !pickedLanguage
+      ? { heading: languageSelectionHeading, onSelect: chooseLanguage }
+      : undefined;
   const skipPrefilled = searchParams.get("skipPrefilled") === "true";
   const offlineSupport = searchParams.get("offlineSupport") === "true";
   const elements = useMemo(() => getElementsFromBlocks(survey.blocks), [survey.blocks]);
@@ -177,6 +194,7 @@ export const SurveyClientWrapper = ({
           survey={jsSurvey}
           styling={styling}
           languageCode={languageCode}
+          languageSelection={languageSelection}
           isBrandingEnabled={project.linkSurveyBranding}
           shouldResetQuestionId={false}
           autoFocus={autoFocus}

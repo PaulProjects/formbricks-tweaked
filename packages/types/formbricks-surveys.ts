@@ -65,6 +65,7 @@ export interface SurveyContainerProps extends Omit<SurveyBaseProps, "onFileUploa
   isWebEnvironment?: boolean;
   isSpamProtectionEnabled?: boolean;
   recaptchaSiteKey?: string;
+  languageSelection?: { heading: string; onSelect: (code: string) => void };
   getRecaptchaToken?: () => Promise<string | null>;
   offlineSupport?: boolean;
   onOfflineStatusChange?: (status: {

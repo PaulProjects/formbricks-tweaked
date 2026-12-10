@@ -15,6 +15,7 @@ import { BlockConditional } from "@/components/general/block-conditional";
 import { EndingCard } from "@/components/general/ending-card";
 import { ErrorComponent } from "@/components/general/error-component";
 import { FormbricksBranding } from "@/components/general/formbricks-branding";
+import { LanguagePicker } from "@/components/general/language-picker";
 import { LanguageSwitch } from "@/components/general/language-switch";
 import { ProgressBar } from "@/components/general/progress-bar";
 import { RecaptchaBranding } from "@/components/general/recaptcha-branding";
@@ -91,6 +92,7 @@ export function Survey({
   prefillResponseData,
   skipPrefilled,
   languageCode,
+  languageSelection,
   getSetIsError,
   getSetIsResponseSendingFinished,
   getSetBlockId,
@@ -290,13 +292,16 @@ export function Survey({
   const currentBlock = localSurvey.blocks[currentBlockIndex];
 
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const showProgressBar = !styling.hideProgressBar;
+  const isChoosingLanguage = Boolean(languageSelection);
+  const showProgressBar = !isChoosingLanguage && !styling.hideProgressBar;
   const getShowSurveyCloseButton = (offset: number) => {
     return offset === 0 && localSurvey.type !== "link";
   };
   const enabledLanguages = localSurvey.languages.filter((lang) => lang.enabled);
   const getShowLanguageSwitch = (offset: number) => {
-    return localSurvey.showLanguageSwitch && enabledLanguages.length > 1 && offset <= 0;
+    return (
+      !isChoosingLanguage && localSurvey.showLanguageSwitch && enabledLanguages.length > 1 && offset <= 0
+    );
   };
 
   const onFileUpload = async (file: TJsFileUploadParams["file"], params?: TUploadFileConfig) => {
@@ -387,7 +392,7 @@ export function Survey({
   const displayCreatedRef = useRef(false);
 
   useEffect(() => {
-    if (offlinePersistEnabled && !progressRestored) return;
+    if (isChoosingLanguage || (offlinePersistEnabled && !progressRestored)) return;
 
     // If we restored a session that already has a displayId, skip creating a new one.
     if (offlinePersistEnabled && surveyState?.displayId) {
@@ -404,7 +409,7 @@ export function Survey({
       onDisplay?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, or once after restore for offline
-  }, [progressRestored]);
+  }, [isChoosingLanguage, progressRestored]);
 
   useEffect(() => {
     if (getSetIsError) {
@@ -1085,6 +1090,23 @@ export function Survey({
     }
 
     const content = () => {
+      if (languageSelection) {
+        return offset === 0 ? (
+          <LanguagePicker
+            heading={languageSelection.heading}
+            languages={enabledLanguages}
+            welcomeCard={localSurvey.welcomeCard.enabled ? localSurvey.welcomeCard : undefined}
+            fullSizeCards={isFullSize}
+            choiceShortcuts={cardArrangement === "redesign"}
+            onStart={(language) => {
+              setSelectedLanguage(language.default ? "default" : language.language.code);
+              if (blockId === "start") setBlockId(localSurvey.blocks[0]?.id ?? "end");
+              languageSelection.onSelect(language.language.code);
+            }}
+          />
+        ) : null;
+      }
+
       if (blockIdx === -1) {
         return (
           <WelcomeCard

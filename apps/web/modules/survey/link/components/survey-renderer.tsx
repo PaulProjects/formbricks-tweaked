@@ -12,7 +12,7 @@ import {
   TERMS_URL,
 } from "@/lib/constants";
 import { getPublicDomain } from "@/lib/getPublicUrl";
-import { LanguagePicker } from "@/modules/survey/link/components/language-picker";
+import { getTranslate } from "@/lingodotdev/server";
 import { PinScreen } from "@/modules/survey/link/components/pin-screen";
 import { SurveyClientWrapper } from "@/modules/survey/link/components/survey-client-wrapper";
 import { SurveyCompletedMessage } from "@/modules/survey/link/components/survey-completed-message";
@@ -28,6 +28,7 @@ interface SurveyRendererProps {
     verify?: string;
     lang?: string;
     embed?: string;
+    offlineSupport?: string;
     preview?: string;
     suId?: string;
     suToken?: string;
@@ -93,19 +94,20 @@ export const renderSurvey = async ({
 
   const enabledLanguages = survey.languages.filter((language) => language.enabled);
   const selectedLanguage = findSurveyLanguage(langParam, enabledLanguages);
-  if (
+  const shouldChooseLanguage =
     !isEmbed &&
     !isPreview &&
     !contactId &&
     !survey.singleUse?.enabled &&
     !survey.isVerifyEmailEnabled &&
     !survey.pin &&
+    searchParams.offlineSupport !== "true" &&
     enabledLanguages.length > 1 &&
     !selectedLanguage &&
-    langParam !== "default"
-  ) {
-    return <LanguagePicker languages={enabledLanguages} locale={locale} searchParams={searchParams} />;
-  }
+    langParam !== "default";
+  const languageSelectionHeading = shouldChooseLanguage
+    ? (await getTranslate(locale))("common.select_language")
+    : undefined;
 
   // Every prop passed to a client component is serialized into the page payload, so the survey handed to
   // them must never carry the PIN or internal name; the PIN gate stays server-side (validateSurveyPinAction).
@@ -189,6 +191,7 @@ export const renderSurvey = async ({
       publicDomain={publicDomain}
       responseCount={responseCount}
       languageCode={languageCode}
+      languageSelectionHeading={languageSelectionHeading}
       isEmbed={isEmbed}
       singleUseId={singleUseId}
       singleUseResponseId={singleUseResponse?.id}

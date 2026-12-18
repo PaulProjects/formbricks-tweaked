@@ -42,7 +42,8 @@ export const getMetadataForLinkSurvey = async (
   const canonicalPath = `/s/${surveyId}`;
 
   return {
-    title,
+    // Custom link titles come without the "| Formbricks" suffix, see getBasicSurveyMetadata.
+    title: { absolute: title },
     description,
     ...baseMetadata,
     ...(customFaviconUrl && { icons: customFaviconUrl }),

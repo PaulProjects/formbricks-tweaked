@@ -27,6 +27,8 @@ export interface SingleSelectOption {
   id: string;
   /** Display label for the option */
   label: string;
+  /** Language of the visible option label. */
+  lang?: string;
 }
 
 interface SingleSelectProps {
@@ -171,6 +173,7 @@ function SingleSelect({
     <div className="w-full space-y-4" id={elementId} dir={dir}>
       {/* Headline */}
       <ElementHeader
+        headlineId={`${inputId}-headline`}
         headline={headline}
         description={description}
         required={required}
@@ -225,6 +228,8 @@ function SingleSelect({
                         <DropdownMenuRadioItem
                           key={option.id}
                           value={option.id}
+                          aria-label={option.label}
+                          lang={option.lang}
                           id={optionId}
                           dir={dir}
                           disabled={disabled}>
@@ -282,6 +287,7 @@ function SingleSelect({
           <div className="relative" data-element-input>
             <ElementError errorMessage={errorMessage} dir={dir} />
             <RadioGroup
+              aria-labelledby={`${inputId}-headline`}
               name={inputId}
               // "" instead of undefined: Radix treats undefined as uncontrolled and would keep showing a cleared choice
               value={selectedValue ?? ""}
@@ -299,6 +305,7 @@ function SingleSelect({
                     <label
                       data-fb-choice-option
                       key={option.id}
+                      lang={option.lang}
                       dir={dir}
                       htmlFor={optionId}
                       className={cn(getOptionContainerClassName(isSelected), isSelected && "z-10")}>
@@ -306,6 +313,7 @@ function SingleSelect({
                         <RadioGroupItem
                           data-fb-choice-indicator
                           value={option.id}
+                          aria-label={option.label}
                           id={optionId}
                           disabled={disabled}
                           aria-required={required}
@@ -361,6 +369,7 @@ function SingleSelect({
                     <label
                       data-fb-choice-option
                       key={option.id}
+                      lang={option.lang}
                       htmlFor={optionId}
                       dir={dir}
                       className={cn(getOptionContainerClassName(isSelected), isSelected && "z-10")}>
@@ -368,6 +377,7 @@ function SingleSelect({
                         <RadioGroupItem
                           data-fb-choice-indicator
                           value={option.id}
+                          aria-label={option.label}
                           id={optionId}
                           disabled={disabled}
                           aria-required={required}

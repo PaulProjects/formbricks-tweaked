@@ -22,7 +22,7 @@ interface SurveyClientWrapperProps {
   publicDomain: string;
   responseCount?: number;
   languageCode: string;
-  languageSelectionHeading?: string;
+  shouldChooseLanguage?: boolean;
   isEmbed: boolean;
   singleUseId?: string;
   singleUseResponseId?: string;
@@ -48,7 +48,7 @@ export const SurveyClientWrapper = ({
   publicDomain,
   responseCount,
   languageCode: initialLanguageCode,
-  languageSelectionHeading,
+  shouldChooseLanguage,
   isEmbed,
   singleUseId,
   singleUseResponseId,
@@ -71,14 +71,15 @@ export const SurveyClientWrapper = ({
       ({ default: isDefault, language }) => isDefault && language.code === code
     );
     setPickedLanguage(isDefault ? "default" : code);
+    // The server rendered the tab title in the default language; follow the picked one.
+    const title = survey.metadata?.title?.[isDefault ? "default" : code];
+    if (title) document.title = title;
     const url = new URL(window.location.href);
     url.searchParams.set("lang", code);
     window.history.replaceState(null, "", url);
   };
   const languageSelection =
-    languageSelectionHeading && !pickedLanguage
-      ? { heading: languageSelectionHeading, onSelect: chooseLanguage }
-      : undefined;
+    shouldChooseLanguage && !pickedLanguage ? { onSelect: chooseLanguage } : undefined;
   const skipPrefilled = searchParams.get("skipPrefilled") === "true";
   const offlineSupport = searchParams.get("offlineSupport") === "true";
   const elements = useMemo(() => getElementsFromBlocks(survey.blocks), [survey.blocks]);

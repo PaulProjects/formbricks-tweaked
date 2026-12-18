@@ -89,7 +89,7 @@ describe("getMetadataForLinkSurvey", () => {
     expect(getSurveyOpenGraphMetadata).toHaveBeenCalledWith(mockSurveyId, mockSurveyName, undefined);
 
     expect(result).toEqual({
-      title: mockSurveyName,
+      title: { absolute: mockSurveyName },
       description: mockDescription,
       openGraph: {
         title: mockSurveyName,
@@ -188,7 +188,7 @@ describe("getMetadataForLinkSurvey", () => {
     const result = await getMetadataForLinkSurvey(mockSurveyId);
 
     expect(result).toEqual({
-      title: mockSurveyName,
+      title: { absolute: mockSurveyName },
       description: mockDescription,
       twitter: {
         title: mockSurveyName,
@@ -230,7 +230,7 @@ describe("getMetadataForLinkSurvey", () => {
     const result = await getMetadataForLinkSurvey(mockSurveyId);
 
     expect(result).toEqual({
-      title: mockSurveyName,
+      title: { absolute: mockSurveyName },
       description: mockDescription,
       openGraph: {
         title: mockSurveyName,

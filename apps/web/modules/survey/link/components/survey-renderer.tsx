@@ -104,7 +104,6 @@ export const renderSurvey = async ({
     enabledLanguages.length > 1 &&
     !selectedLanguage &&
     langParam !== "default";
-  const languageSelectionHeading = shouldChooseLanguage ? "Please select your preferred language" : undefined;
 
   // Every prop passed to a client component is serialized into the page payload, so the survey handed to
   // them must never carry the PIN or internal name; the PIN gate stays server-side (validateSurveyPinAction).
@@ -188,7 +187,7 @@ export const renderSurvey = async ({
       publicDomain={publicDomain}
       responseCount={responseCount}
       languageCode={languageCode}
-      languageSelectionHeading={languageSelectionHeading}
+      shouldChooseLanguage={shouldChooseLanguage}
       isEmbed={isEmbed}
       singleUseId={singleUseId}
       singleUseResponseId={singleUseResponse?.id}

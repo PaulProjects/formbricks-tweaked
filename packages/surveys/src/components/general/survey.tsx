@@ -1093,7 +1093,6 @@ export function Survey({
       if (languageSelection) {
         return offset === 0 ? (
           <LanguagePicker
-            heading={languageSelection.heading}
             languages={enabledLanguages}
             fullSizeCards={isFullSize}
             choiceShortcuts={cardArrangement === "redesign"}

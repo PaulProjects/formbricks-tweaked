@@ -9,25 +9,17 @@ import { getLanguageDisplayName } from "@/lib/language-display-name";
 import { cn } from "@/lib/utils";
 
 interface LanguagePickerProps {
-  heading: string;
   languages: TSurveyLanguage[];
   fullSizeCards: boolean;
   choiceShortcuts: boolean;
   onSelect: (language: TSurveyLanguage) => void;
 }
 
-export function LanguagePicker({
-  heading,
-  languages,
-  fullSizeCards,
-  choiceShortcuts,
-  onSelect,
-}: LanguagePickerProps) {
+export function LanguagePicker({ languages, fullSizeCards, choiceShortcuts, onSelect }: LanguagePickerProps) {
   const [selectedCode, setSelectedCode] = useState<string>();
   const selectedLanguage = languages.find(({ language }) => language.code === selectedCode);
-  const t = i18n.getFixedT(
-    selectedCode ?? languages.find((language) => language.default)?.language.code ?? "en"
-  );
+  const locale = selectedCode ?? languages.find((language) => language.default)?.language.code ?? "en";
+  const t = i18n.getFixedT(locale);
 
   useLayoutEffect(() => {
     if (!choiceShortcuts) return;
@@ -45,13 +37,15 @@ export function LanguagePicker({
 
   return (
     <ScrollableContainer fullSizeCards={fullSizeCards}>
-      <div className="space-y-6">
+      <div className="space-y-6" lang={locale} dir={i18n.dir(locale)}>
         <SingleSelect
           elementId="assessment-language"
           inputId="assessment-language-input"
-          headline={heading}
+          headline={t("common.select_language")}
+          dir={i18n.dir(locale)}
           options={languages.map(({ language: { code } }) => ({
             id: code,
+            lang: code,
             label: getLanguageDisplayName(code),
           }))}
           value={selectedCode}

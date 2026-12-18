@@ -11,6 +11,8 @@ interface ElementHeaderProps extends React.ComponentProps<"div"> {
   /** Custom label for the required indicator. Defaults to "Required" */
   requiredLabel?: string;
   htmlFor?: string;
+  /** Id of the headline, for aria-labelledby. */
+  headlineId?: string;
   imageUrl?: string;
   videoUrl?: string;
   imageAltText?: string;
@@ -47,6 +49,7 @@ function ElementHeader({
   required = false,
   requiredLabel = "Required",
   htmlFor,
+  headlineId,
   className,
   imageUrl,
   videoUrl,
@@ -78,11 +81,11 @@ function ElementHeader({
         <div>{required ? <span className="label-card mb-[3px]">{requiredLabel}</span> : null}</div>
         <div className="flex">
           {isHeadlineHtml && safeHeadlineHtml ? (
-            <Label htmlFor={htmlFor} variant="headline">
+            <Label id={headlineId} htmlFor={htmlFor} variant="headline">
               {headline}
             </Label>
           ) : (
-            <Label htmlFor={htmlFor} variant="headline">
+            <Label id={headlineId} htmlFor={htmlFor} variant="headline">
               {headline}
             </Label>
           )}

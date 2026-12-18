@@ -18,7 +18,18 @@ interface LanguagePickerProps {
 export function LanguagePicker({ languages, fullSizeCards, choiceShortcuts, onSelect }: LanguagePickerProps) {
   const [selectedCode, setSelectedCode] = useState<string>();
   const selectedLanguage = languages.find(({ language }) => language.code === selectedCode);
-  const locale = selectedCode ?? languages.find((language) => language.default)?.language.code ?? "en";
+  // Before a pick the browser language decides, if the survey offers it.
+  const [browserCode] = useState(
+    () =>
+      (typeof navigator === "undefined" ? [] : navigator.languages)
+        .map((tag) => tag.split("-")[0].toLowerCase())
+        .map((primary) =>
+          languages.find(({ language }) => language.code.split("-")[0].toLowerCase() === primary)
+        )
+        .find(Boolean)?.language.code
+  );
+  const locale =
+    selectedCode ?? browserCode ?? languages.find((language) => language.default)?.language.code ?? "en";
   const t = i18n.getFixedT(locale);
 
   useLayoutEffect(() => {

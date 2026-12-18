@@ -38,6 +38,8 @@ const createMultiLanguageSurvey = async (environmentId: string, projectId: strin
   });
 
 test.describe("Link survey language picker", () => {
+  test.use({ locale: "de-DE" });
+
   test("names the options, follows the picked language and starts the survey in it", async ({
     page,
     users,
@@ -56,15 +58,17 @@ test.describe("Link survey language picker", () => {
     await page.goto(`/s/${survey.id}`);
     await expect(page).toHaveTitle("PMScore Erhebung");
 
-    // Before a pick everything is in the survey's default language.
-    await expect(page.getByRole("radiogroup", { name: "Sprache auswählen" })).toBeVisible({ timeout: 30000 });
+    // Before a pick everything follows the browser language (de-DE).
+    await expect(page.getByRole("radiogroup", { name: "Wählen Sie eine Sprache" })).toBeVisible({
+      timeout: 30000,
+    });
     await expect(page.locator('label[lang="de"]')).toContainText("Deutsch");
     await expect(page.locator('label[lang="en"]')).toContainText("English");
     await expect(page.getByRole("button", { name: "Weiter" })).toBeDisabled();
 
     // The pick switches heading and button at once.
     await page.getByRole("radio", { name: "English" }).click();
-    await expect(page.getByRole("radiogroup", { name: "Select language" })).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: "Choose a language" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "English" })).toBeChecked();
     await page.getByRole("button", { name: "Next" }).click();
 
